@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        .navbar-custom {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            border: none;
+        }
+        .btn-custom {
+            border-radius: 25px;
+            font-weight: 600;
+        }
+        .table {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .table thead th {
+            background: #f8f9fa;
+            border: none;
+            font-weight: 600;
+        }
+        .alert {
+            border-radius: 10px;
+        }
+        .form-control, .form-select {
+            border-radius: 10px;
+        }
+        .hero-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-custom">
+    <div class="container-fluid">
+        <a class="navbar-brand text-white fw-bold" href="#">
+            <i class="fas fa-graduation-cap me-2"></i>Student Management
+        </a>
+        <div class="d-flex">
+            <span class="navbar-text me-3 text-white" id="adminBadge"></span>
+            <button class="btn btn-outline-light btn-sm" onclick="logout()">
+                <i class="fas fa-sign-out-alt me-1"></i>Logout
+            </button>
+        </div>
+    </div>
+</nav>
+
+<div class="container-fluid mt-4">
+    <div class="hero-section">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="display-5 fw-bold text-primary">
+                    <i class="fas fa-cogs me-3"></i>Admin Dashboard
+                </h1>
+                <p class="lead text-muted">Manage students, departments, and marks with ease. All operations are performed via AJAX for a seamless experience.</p>
+            </div>
+            <div class="col-md-4 text-end">
+                <button class="btn btn-primary btn-lg btn-custom" id="refreshAdminData">
+                    <i class="fas fa-sync-alt me-2"></i>Refresh Data
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="adminMessage"></div>
+
+    <div class="row">
+        <div class="col-md-6 col-lg-3 mb-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-user-plus me-2"></i>Add Student
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text text-muted">Create a new student login profile.</p>
+                    <form id="studentForm">
+                        <div class="mb-3">
+                            <input type="text" class="form-control" id="studentName" placeholder="Full Name" required>
+                        </div>
+                        <div class="mb-3">
+                            <input type="email" class="form-control" id="studentEmail" placeholder="Email" required>
+                        </div>
+                        <div class="mb-3">
+                            <input type="password" class="form-control" id="studentPassword" placeholder="Password" required>
+                        </div>
+                        <div class="mb-3">
+                            <input type="text" class="form-control" id="studentRollNo" placeholder="Roll Number" required>
+                        </div>
+                        <button type="submit" class="btn btn-success btn-custom w-100">
+                            <i class="fas fa-plus me-2"></i>Create Student
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3 mb-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-building me-2"></i>Add Department
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text text-muted">Add a department for student assignment.</p>
+                    <form id="departmentForm">
+                        <div class="mb-3">
+                            <input type="text" class="form-control" id="departmentName" placeholder="Department Name" required>
+                        </div>
+                        <button type="submit" class="btn btn-info btn-custom w-100">
+                            <i class="fas fa-plus me-2"></i>Create Department
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3 mb-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-link me-2"></i>Assign Department
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text text-muted">Link a student to a department and semester.</p>
+                    <form id="assignmentForm">
+                        <div class="mb-3">
+                            <select class="form-select" id="assignStudentId" required>
+                                <option value="">Select Student</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <select class="form-select" id="assignDepartmentId" required>
+                                <option value="">Select Department</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <input type="number" class="form-control" id="assignSemester" placeholder="Semester" min="1" required>
+                        </div>
+                        <button type="submit" class="btn btn-warning btn-custom w-100">
+                            <i class="fas fa-link me-2"></i>Assign Student
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3 mb-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-upload me-2"></i>Upload Marks
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text text-muted">Publish subject marks for a semester.</p>
+                    <form id="marksForm">
+                        <div class="mb-3">
+                            <select class="form-select" id="markStudentId" required>
+                                <option value="">Select Student</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <input type="text" class="form-control" id="subject" placeholder="Subject" required>
+                        </div>
+                        <div class="mb-3">
+                            <input type="number" class="form-control" id="marks" placeholder="Marks" min="0" max="100" required>
+                        </div>
+                        <div class="mb-3">
+                            <input type="number" class="form-control" id="marksSemester" placeholder="Semester" min="1" required>
+                        </div>
+                        <button type="submit" class="btn btn-danger btn-custom w-100">
+                            <i class="fas fa-upload me-2"></i>Upload Marks
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mt-4">
+        <div class="card-header">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-users me-2"></i>Students Overview
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                    <tr>
+                        <th><i class="fas fa-user me-1"></i>Name</th>
+                        <th><i class="fas fa-envelope me-1"></i>Email</th>
+                        <th><i class="fas fa-id-card me-1"></i>Roll No</th>
+                        <th><i class="fas fa-building me-1"></i>Department</th>
+                        <th><i class="fas fa-calendar me-1"></i>Semester</th>
+                    </tr>
+                    </thead>
+                    <tbody id="studentsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/app.js"></script>
+<script>
+    function populateStudentOptions(students) {
+        const selects = $("#assignStudentId, #markStudentId");
+        selects.empty();
+        if (!students.length) {
+            selects.append('<option value="">No students available</option>');
+            return;
+        }
+        $.each(students, function (_, student) {
+            const option = '<option value="' + student.id + '">' + student.name + ' (' + student.rollNo + ')</option>';
+            selects.append(option);
+        });
+    }
+
+    function populateDepartmentOptions(departments) {
+        const select = $("#assignDepartmentId");
+        select.empty();
+        if (!departments.length) {
+            select.append('<option value="">No departments available</option>');
+            return;
+        }
+        $.each(departments, function (_, department) {
+            select.append('<option value="' + department.id + '">' + department.name + '</option>');
+        });
+    }
+
+    function renderStudents(students) {
+        const tbody = $("#studentsTableBody");
+        tbody.empty();
+        if (!students.length) {
+            tbody.append('<tr><td colspan="5" class="text-center text-muted">No students created yet.</td></tr>');
+            return;
+        }
+        $.each(students, function (_, student) {
+            tbody.append(
+                "<tr>" +
+                "<td>" + student.name + "</td>" +
+                "<td>" + student.email + "</td>" +
+                "<td><span class='badge bg-info'>" + student.rollNo + "</span></td>" +
+                "<td>" + (student.department || "<span class='text-muted'>-</span>") + "</td>" +
+                "<td>" + (student.semester || "<span class='text-muted'>-</span>") + "</td>" +
+                "</tr>"
+            );
+        });
+    }
+
+    function loadAdminData() {
+        $.get("/api/admin/students", function (response) {
+            renderStudents(response.data);
+            populateStudentOptions(response.data);
+        }).fail(function (xhr) {
+            handleAjaxError(xhr, "#adminMessage");
+        });
+
+        $.get("/api/admin/departments", function (response) {
+            populateDepartmentOptions(response.data);
+        }).fail(function (xhr) {
+            handleAjaxError(xhr, "#adminMessage");
+        });
+    }
+
+    $(function () {
+        fetchCurrentUser(function (user) {
+            if (user.role !== "ADMIN") {
+                window.location.href = "/student-dashboard.html";
+                return;
+            }
+            $("#adminBadge").text(user.name + " (" + user.role + ")");
+            loadAdminData();
+        });
+
+        $("#refreshAdminData").on("click", loadAdminData);
+
+        $("#studentForm").on("submit", function (event) {
+            event.preventDefault();
+            clearMessage("#adminMessage");
+            $.ajax({
+                url: "/api/admin/students",
+                method: "POST",
+                contentType: "application/json",
+                data: JSON.stringify({
+                    name: $("#studentName").val(),
+                    email: $("#studentEmail").val(),
+                    password: $("#studentPassword").val(),
+                    rollNo: $("#studentRollNo").val()
+                }),
+                success: function (response) {
+                    showMessage("#adminMessage", response.message, "success");
+                    $("#studentForm")[0].reset();
+                    loadAdminData();
+                },
+                error: function (xhr) {
+                    handleAjaxError(xhr, "#adminMessage");
+                }
+            });
+        });
+
+        $("#departmentForm").on("submit", function (event) {
+            event.preventDefault();
+            clearMessage("#adminMessage");
+            $.ajax({
+                url: "/api/admin/departments",
+                method: "POST",
+                contentType: "application/json",
+                data: JSON.stringify({ name: $("#departmentName").val() }),
+                success: function (response) {
+                    showMessage("#adminMessage", response.message, "success");
+                    $("#departmentForm")[0].reset();
+                    loadAdminData();
+                },
+                error: function (xhr) {
+                    handleAjaxError(xhr, "#adminMessage");
+                }
+            });
+        });
+
+        $("#assignmentForm").on("submit", function (event) {
+            event.preventDefault();
+            clearMessage("#adminMessage");
+            $.ajax({
+                url: "/api/admin/students/assign",
+                method: "PUT",
+                contentType: "application/json",
+                data: JSON.stringify({
+                    studentId: Number($("#assignStudentId").val()),
+                    departmentId: Number($("#assignDepartmentId").val()),
+                    semester: Number($("#assignSemester").val())
+                }),
+                success: function (response) {
+                    showMessage("#adminMessage", response.message, "success");
+                    $("#assignmentForm")[0].reset();
+                    loadAdminData();
+                },
+                error: function (xhr) {
+                    handleAjaxError(xhr, "#adminMessage");
+                }
+            });
+        });
+
+        $("#marksForm").on("submit", function (event) {
+            event.preventDefault();
+            clearMessage("#adminMessage");
+            $.ajax({
+                url: "/api/admin/marks",
+                method: "POST",
+                contentType: "application/json",
+                data: JSON.stringify({
+                    studentId: Number($("#markStudentId").val()),
+                    subject: $("#subject").val(),
+                    marks: Number($("#marks").val()),
+                    semester: Number($("#marksSemester").val())
+                }),
+                success: function (response) {
+                    showMessage("#adminMessage", response.message, "success");
+                    $("#marksForm")[0].reset();
+                },
+                error: function (xhr) {
+                    handleAjaxError(xhr, "#adminMessage");
+                }
+            });
+        });
+    });
+</script>
+</body>
+</html>
